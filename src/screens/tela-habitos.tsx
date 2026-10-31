@@ -7,6 +7,7 @@ import { ItemHabito } from '../components/item-habito';
 import { ListaVazia } from '../components/lista-vazia';
 import { HABITOS } from '../data/habitos';
 import { agrupar, filtrarPorTitulo } from '../lib/agrupar';
+import { agendarLembrete } from '../services/notificacoes';
 import { cores, espaco, tipografia } from '../theme';
 import type { Habito } from '../types/habito';
 import { TelaRegistrarHabito } from './tela-registrar-habito';
@@ -37,6 +38,17 @@ export function TelaHabitos() {
           : h
       )
     );
+  }
+
+  function abrir(id: string) {
+    router.push({ pathname: '/habit/[id]', params: { id } });
+  }
+
+  function agendar() {
+    // O lembrete vai para o primeiro hábito ainda pendente; tocar na notificação abre
+    // o detalhe dele.
+    const alvo = habitos.find((h) => h.status === 'pendente') ?? habitos[0];
+    if (alvo) agendarLembrete(alvo);
   }
 
   function remover(id: string) {
@@ -83,6 +95,7 @@ export function TelaHabitos() {
         renderItem={({ item }) => (
           <ItemHabito
             habito={item}
+            onAbrir={abrir}
             onAlternar={alternar}
             onRemover={remover}
           />
@@ -103,6 +116,13 @@ export function TelaHabitos() {
         <BotaoAcao rotulo="Novo hábito" onPressionar={() => setRegistrando(true)} />
 
         <Pressable
+          onPress={agendar}
+          style={({ pressed }) => [styles.botaoSecundario, pressed && styles.botaoPressionado]}
+        >
+          <Text style={styles.textoBotaoSecundario}>Agendar lembrete (5s)</Text>
+        </Pressable>
+
+        <Pressable
           onPress={() => router.push('/registrar-foto')}
           style={({ pressed }) => [styles.botaoRota, pressed && styles.botaoPressionado]}
         >
@@ -115,9 +135,6 @@ export function TelaHabitos() {
           </Pressable>
         </Link>
 
-        <Link href="/sobre" style={styles.linkSobre}>
-          Sobre o app
-        </Link>
       </View>
     </View>
   );

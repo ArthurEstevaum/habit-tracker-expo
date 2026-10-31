@@ -1,5 +1,5 @@
 // Atividade 1 — Tela Sobre
-// Onde: src/app/sobre.tsx
+// Onde: src/app/about.tsx
 
 import { useRouter } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
@@ -10,11 +10,11 @@ export default function TelaSobre() {
   return (
     <View style={estilos.tela}>
       <Text style={estilos.titulo}>Rastreador de Micro-hábitos</Text>
-      <Text style={estilos.subtitulo}>Versão: Aula 6 (Navegação & Fotos)</Text>
+      <Text style={estilos.subtitulo}>Versão: Aula 7 (Drawer, Tabs, Rotas dinâmicas & Notificações)</Text>
 
       <Text style={estilos.limitacao}>
-        A foto registrada não volta para a lista de hábitos — levar dados entre telas será
-        implementado na próxima aula.
+        Toque em um hábito para ver o detalhe; segure para alternar o status ou remover.
+        A foto registrada ainda não volta para a lista de hábitos.
       </Text>
 
       <Pressable onPress={() => router.back()} style={estilos.botao}>

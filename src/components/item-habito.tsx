@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Alert, Pressable, StyleSheet } from 'react-native';
 
 import { CardHabito } from './CardHabito';
 import { cores, espaco, tipografia } from '../theme';
@@ -7,6 +7,7 @@ import { rotuloDoStatus } from '../utils/status-habito';
 
 export type ItemHabitoProps = {
   habito: Habito;
+  onAbrir: (id: string) => void;
   onAlternar: (id: string) => void;
   onRemover: (id: string) => void;
 };
@@ -25,11 +26,21 @@ function descrever(habito: Habito): string {
   return partes.join(', ');
 }
 
-export function ItemHabito({ habito, onAlternar, onRemover }: ItemHabitoProps) {
+export function ItemHabito({ habito, onAbrir, onAlternar, onRemover }: ItemHabitoProps) {
+  // Aula 7 — o toque agora abre o detalhe; alternar e remover passaram para o toque
+  // longo, com confirmação, já que remover é destrutivo.
+  function mostrarAcoes() {
+    Alert.alert(habito.titulo, undefined, [
+      { text: 'Alternar status', onPress: () => onAlternar(habito.id) },
+      { text: 'Remover', style: 'destructive', onPress: () => onRemover(habito.id) },
+      { text: 'Cancelar', style: 'cancel' },
+    ]);
+  }
+
   return (
     <Pressable
-      onPress={() => onAlternar(habito.id)}
-      onLongPress={() => onRemover(habito.id)}
+      onPress={() => onAbrir(habito.id)}
+      onLongPress={mostrarAcoes}
       accessibilityRole="button"
       accessibilityLabel={descrever(habito)}
       hitSlop={{
@@ -58,7 +69,8 @@ export function ItemHabito({ habito, onAlternar, onRemover }: ItemHabitoProps) {
         titulo={habito.titulo}
         categoria={habito.categoria}
         status={habito.status}
-        onPress={() => onAlternar(habito.id)}
+        onPress={() => onAbrir(habito.id)}
+        onLongPress={mostrarAcoes}
         destacado={habito.destacado}
         fotoUri={habito.fotoUri}
         local={habito.local}
