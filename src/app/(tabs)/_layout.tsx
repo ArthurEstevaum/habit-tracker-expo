@@ -4,10 +4,23 @@
 
 import { Feather } from '@expo/vector-icons';
 import { Tabs } from 'expo-router';
+import { useTheme } from '../../context/theme-context';
+import { getCores } from '../../theme';
 
 export default function TabLayout() {
+  const { isDark } = useTheme();
+  const c = getCores(isDark);
+
   return (
-    <Tabs screenOptions={{ headerShown: false, tabBarActiveTintColor: '#007AFF' }}>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: '#007AFF',
+        tabBarInactiveTintColor: c.textoFraco,
+        tabBarStyle: { backgroundColor: c.cartao, borderTopColor: c.cartao },
+        sceneStyle: { backgroundColor: c.fundo },
+      }}
+    >
       {/* Aba 1: Home */}
       <Tabs.Screen
         name="index"

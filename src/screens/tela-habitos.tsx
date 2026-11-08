@@ -23,7 +23,7 @@ import {
 
 import { useTheme } from '../context/theme-context';
 import { useHabitStore } from '../store/use-habit-store';
-import { cores, espaco } from '../theme';
+import { espaco, getCores } from '../theme';
 
 setNotificationHandler({
   handleNotification: async () => ({
@@ -39,17 +39,11 @@ export function TelaHabitos() {
   const [novoHabitoTexto, setNovoHabitoTexto] = useState('');
   const [permissionGranted, setPermissionGranted] = useState(false);
 
-  // TODO Atividade Aplicada 3.1: Consumir isDark de useTheme() e habits, addHabit, toggleHabit, removeHabit de useHabitStore
   const { isDark } = useTheme();
+  const c = getCores(isDark);
   const habits = useHabitStore((s) => s.habits);
   const addHabit = useHabitStore((s) => s.addHabit);
   const toggleHabit = useHabitStore((s) => s.toggleHabit);
-  const removeHabit = useHabitStore((s) => s.removeHabit);
-
-  void isDark;
-  void addHabit;
-  void toggleHabit;
-  void removeHabit;
 
   useEffect(() => {
     async function requestPermission() {
@@ -119,7 +113,8 @@ export function TelaHabitos() {
 
   function handleAdicionarHabito() {
     if (!novoHabitoTexto.trim()) return;
-    // TODO Atividade Aplicada 3.2: Chamar addHabit(novoHabitoTexto) e limpar o input local
+    addHabit(novoHabitoTexto);
+    setNovoHabitoTexto('');
   }
 
   function abrirDetalhe(id: string) {
@@ -130,12 +125,13 @@ export function TelaHabitos() {
   }
 
   return (
-    <View style={styles.tela}>
+    <View style={[styles.tela, { backgroundColor: c.fundo }]}>
       <View style={styles.conteudo}>
         <View style={styles.linhaInput}>
           <TextInput
-            style={styles.input}
+            style={[styles.input, { backgroundColor: c.cartao, borderColor: c.textoFraco, color: c.texto }]}
             placeholder="Novo hábito..."
+            placeholderTextColor={c.textoFraco}
             value={novoHabitoTexto}
             onChangeText={setNovoHabitoTexto}
           />
@@ -149,15 +145,25 @@ export function TelaHabitos() {
           keyExtractor={(item) => item.id}
           ItemSeparatorComponent={() => <View style={styles.separador} />}
           renderItem={({ item }) => (
-            <View style={styles.card}>
-              {/* TODO Atividade Aplicada 3.3: Tocar no checkbox chama toggleHabit(item.id) */}
-              <Pressable onPress={() => {}} style={styles.checkbox}>
+            <View style={[styles.card, { backgroundColor: c.cartao }]}>
+              <Pressable
+                onPress={() => toggleHabit(item.id)}
+                style={styles.checkbox}
+                accessibilityRole="checkbox"
+                aria-checked={item.done}
+                accessibilityLabel={item.title}
+              >
                 <Text style={styles.checkboxTexto}>{item.done ? '✅' : '⬜'}</Text>
               </Pressable>
 
-              {/* TODO Atividade Aplicada 3.4: Tocar no título navega para /habit/[id] */}
               <Pressable onPress={() => abrirDetalhe(item.id)} style={styles.cardTitulo}>
-                <Text style={[styles.tituloHabito, item.done && styles.tituloConcluido]}>
+                <Text
+                  style={[
+                    styles.tituloHabito,
+                    { color: c.texto },
+                    item.done && [styles.tituloConcluido, { color: c.textoFraco }],
+                  ]}
+                >
                   {item.title}
                 </Text>
               </Pressable>
@@ -185,17 +191,15 @@ export function TelaHabitos() {
 export default TelaHabitos;
 
 const styles = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cores.fundo },
+  tela: { flex: 1 },
   conteudo: { flex: 1, padding: espaco.md },
   linhaInput: { flexDirection: 'row', gap: espaco.sm, marginBottom: espaco.md },
   input: {
     flex: 1,
     borderWidth: 1,
-    borderColor: cores.textoFraco,
     borderRadius: espaco.sm,
     paddingHorizontal: espaco.md,
     paddingVertical: espaco.sm,
-    backgroundColor: cores.cartao,
     fontSize: 16,
   },
   botaoAdicionar: {
@@ -210,15 +214,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     padding: espaco.md,
-    backgroundColor: cores.cartao,
     borderRadius: espaco.sm,
     gap: espaco.sm,
   },
   checkbox: { padding: 4 },
   checkboxTexto: { fontSize: 18 },
   cardTitulo: { flex: 1 },
-  tituloHabito: { fontSize: 16, fontWeight: '600', color: cores.texto },
-  tituloConcluido: { textDecorationLine: 'line-through', color: cores.textoFraco },
+  tituloHabito: { fontSize: 16, fontWeight: '600' },
+  tituloConcluido: { textDecorationLine: 'line-through' },
   separador: { height: espaco.sm },
   rodape: { padding: espaco.md, gap: espaco.sm },
   botaoNotificacao: {

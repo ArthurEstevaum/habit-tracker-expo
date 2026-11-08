@@ -3,20 +3,37 @@
 
 import { useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useTheme } from '../context/theme-context';
+import { getCores } from '../theme';
 
-export default function FocusTimer() {
+type FocusTimerProps = {
+  onSaveSession?: (seconds: number) => void;
+};
+
+export default function FocusTimer({ onSaveSession }: FocusTimerProps) {
+  const { isDark } = useTheme();
+  const c = getCores(isDark);
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
 
   useEffect(() => {
-    // TODO Ex 2.1: Se não estiver rodando (!isRunning), sair cedo
-    // TODO Ex 2.2: Criar setInterval de 1000ms incrementando 'seconds' com prev => prev + 1
-    // TODO Ex 2.3: Retornar função de cleanup com clearInterval(intervalId)
-  }, [/* TODO Ex 2.4: Dependências */]);
+    if (!isRunning) return;
+
+    const intervalId = setInterval(() => {
+      setSeconds((prev) => prev + 1);
+    }, 1000);
+
+    return () => clearInterval(intervalId);
+  }, [isRunning]);
+
+  const handleReset = () => {
+    setIsRunning(false);
+    setSeconds(0);
+  };
 
   return (
-    <View style={styles.box}>
-      <Text style={styles.timer}>{seconds}s</Text>
+    <View style={[styles.box, { backgroundColor: c.cartao }]}>
+      <Text style={[styles.timer, { color: c.texto }]}>{seconds}s</Text>
       <View style={styles.actions}>
         <Pressable
           style={styles.button}
@@ -24,25 +41,31 @@ export default function FocusTimer() {
         >
           <Text style={styles.buttonText}>{isRunning ? 'Pausar' : 'Iniciar Foco'}</Text>
         </Pressable>
-        <Pressable
-          style={[styles.button, styles.resetButton]}
-          onPress={() => {
-            setIsRunning(false);
-            setSeconds(0);
-          }}
-        >
+        <Pressable style={[styles.button, styles.resetButton]} onPress={handleReset}>
           <Text style={styles.buttonText}>Zerar</Text>
         </Pressable>
       </View>
+      {onSaveSession && seconds > 0 && (
+        <Pressable
+          style={[styles.button, styles.saveButton]}
+          onPress={() => {
+            onSaveSession(seconds);
+            handleReset();
+          }}
+        >
+          <Text style={styles.buttonText}>Salvar sessão</Text>
+        </Pressable>
+      )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  box: { padding: 20, alignItems: 'center', borderRadius: 12, backgroundColor: '#F3E9DC' },
+  box: { padding: 20, alignItems: 'center', borderRadius: 12 },
   timer: { fontSize: 36, fontWeight: 'bold', marginBottom: 16 },
   actions: { flexDirection: 'row', gap: 12 },
   button: { backgroundColor: '#FF6002', paddingVertical: 10, paddingHorizontal: 20, borderRadius: 8 },
   resetButton: { backgroundColor: '#555' },
+  saveButton: { backgroundColor: '#2E7D32', marginTop: 12 },
   buttonText: { color: '#fff', fontWeight: 'bold' },
 });

@@ -3,13 +3,38 @@
 
 import { MaterialIcons } from '@expo/vector-icons';
 import { Drawer } from 'expo-router/drawer';
-import { ThemeProvider } from '../context/theme-context';
+import { StatusBar } from 'expo-status-bar';
+import { ThemeProvider, useTheme } from '../context/theme-context';
+import { getCores } from '../theme';
 
 export default function RootLayout() {
-  // TODO Atividade Aplicada (Requisito 1): Envolver o navegador raiz com <ThemeProvider>
   return (
     <ThemeProvider>
-      <Drawer backBehavior="history" screenOptions={{ drawerActiveTintColor: '#FF6002' }}>
+      <RootNavigator />
+    </ThemeProvider>
+  );
+}
+
+// Componente separado: useTheme só funciona abaixo do <ThemeProvider>.
+function RootNavigator() {
+  const { isDark } = useTheme();
+  const c = getCores(isDark);
+
+  return (
+    <>
+      <StatusBar style={isDark ? 'light' : 'dark'} />
+      <Drawer
+        backBehavior="history"
+        screenOptions={{
+          headerStyle: { backgroundColor: c.cartao },
+          headerTintColor: c.texto,
+          headerShadowVisible: false,
+          drawerStyle: { backgroundColor: c.cartao },
+          drawerActiveTintColor: '#FF6002',
+          drawerInactiveTintColor: c.textoFraco,
+          sceneStyle: { backgroundColor: c.fundo },
+        }}
+      >
         <Drawer.Screen
           name="(tabs)"
           options={{
@@ -79,6 +104,6 @@ export default function RootLayout() {
           }}
         />
       </Drawer>
-    </ThemeProvider>
+    </>
   );
 }

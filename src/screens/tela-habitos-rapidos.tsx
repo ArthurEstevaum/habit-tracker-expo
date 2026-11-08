@@ -3,6 +3,8 @@
 
 import { useState } from 'react';
 import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useTheme } from '../context/theme-context';
+import { getCores } from '../theme';
 
 type HabitItem = {
   id: string;
@@ -11,6 +13,8 @@ type HabitItem = {
 };
 
 export function QuickHabitsScreen() {
+  const { isDark } = useTheme();
+  const c = getCores(isDark);
   const [text, setText] = useState('');
   const [totalClicks, setTotalClicks] = useState(0);
   const [habits, setHabits] = useState<HabitItem[]>([
@@ -19,33 +23,33 @@ export function QuickHabitsScreen() {
   ]);
 
   const handleAdd = () => {
-    if (!text.trim()) return;
-    // TODO Ex 1.1: Adicionar novo hábito de forma imutável (usando ...prev) e limpar 'text'
-    void setHabits;
+    const title = text.trim();
+    if (!title) return;
+    setHabits((prev) => [...prev, { id: Date.now().toString(), title, done: false }]);
+    setText('');
   };
 
   const handleToggle = (id: string) => {
-    // TODO Ex 1.2: Inverter 'done' com .map() e somar +1 em 'totalClicks' com prev => prev + 1
-    void id;
-    void setHabits;
-    void setTotalClicks;
+    setHabits((prev) =>
+      prev.map((habit) => (habit.id === id ? { ...habit, done: !habit.done } : habit))
+    );
+    setTotalClicks((prev) => prev + 1);
   };
 
   const handleRemove = (id: string) => {
-    // TODO Ex 1.3: Remover hábito com .filter()
-    void id;
-    void setHabits;
+    setHabits((prev) => prev.filter((habit) => habit.id !== id));
   };
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.counter}>Interações hoje: {totalClicks}</Text>
+    <View style={[styles.container, { backgroundColor: c.fundo }]}>
+      <Text style={[styles.counter, { color: c.textoFraco }]}>Interações hoje: {totalClicks}</Text>
       <View style={styles.row}>
         <TextInput
-          style={styles.input}
+          style={[styles.input, { color: c.texto, backgroundColor: c.cartao }]}
           value={text}
           onChangeText={setText}
           placeholder="Novo hábito..."
+          placeholderTextColor={c.textoFraco}
         />
         <Pressable style={styles.addBtn} onPress={handleAdd}>
           <Text style={styles.addBtnText}>+</Text>
@@ -56,14 +60,14 @@ export function QuickHabitsScreen() {
         data={habits}
         keyExtractor={(item) => item.id}
         renderItem={({ item }) => (
-          <View style={styles.card}>
+          <View style={[styles.card, { borderColor: c.textoFraco }]}>
             <Pressable style={styles.cardTitle} onPress={() => handleToggle(item.id)}>
-              <Text style={styles.titleText}>
+              <Text style={[styles.titleText, { color: c.texto }]}>
                 {item.done ? '✅' : '⬜'} {item.title}
               </Text>
             </Pressable>
             <Pressable onPress={() => handleRemove(item.id)}>
-              <Text style={styles.deleteText}>Excluir</Text>
+              <Text style={[styles.deleteText, { color: c.erro }]}>Excluir</Text>
             </Pressable>
           </View>
         )}
@@ -76,13 +80,13 @@ export default QuickHabitsScreen;
 
 const styles = StyleSheet.create({
   container: { flex: 1, padding: 16 },
-  counter: { fontSize: 14, color: '#666', marginBottom: 12 },
+  counter: { fontSize: 14, marginBottom: 12 },
   row: { flexDirection: 'row', gap: 8, marginBottom: 16 },
   input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, paddingHorizontal: 12 },
   addBtn: { backgroundColor: '#FF6002', paddingHorizontal: 18, justifyContent: 'center', borderRadius: 8 },
   addBtnText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
-  card: { flexDirection: 'row', alignItems: 'center', padding: 12, borderBottomWidth: 1, borderColor: '#eee' },
+  card: { flexDirection: 'row', alignItems: 'center', padding: 12, borderBottomWidth: 1 },
   cardTitle: { flex: 1 },
   titleText: { fontSize: 16 },
-  deleteText: { color: '#c62828', fontWeight: 'bold' },
+  deleteText: { fontWeight: 'bold' },
 });

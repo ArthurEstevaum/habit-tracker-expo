@@ -8,6 +8,20 @@ export const cores = {
   erro: '#F44336'
 } as const;
 
+export const coresEscuras = {
+  fundo: '#121212',
+  cartao: '#1E1E1E',
+  texto: '#F5F5F5',
+  textoFraco: '#A0A0A0',
+  primaria: '#FF7F50',
+  sucesso: '#4CAF50',
+  erro: '#F44336'
+} as const;
+
+export function getCores(isDark: boolean) {
+  return isDark ? coresEscuras : cores;
+}
+
 export const espaco = {
   // Progressão 4/8/16/24: cada degrau é o dobro do anterior.
   xs: 4,
