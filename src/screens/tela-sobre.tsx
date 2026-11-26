@@ -1,43 +1,56 @@
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '../context/theme-context';
-import { getCores } from '../theme';
+import { ScrollView, StyleSheet, View } from 'react-native';
+
+import {
+  BotaoPixel,
+  DividerPixel,
+  IconePixel,
+  MolduraPixel,
+  TextoPixel,
+} from '../components/pixel';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 export function TelaSobre() {
+  const { cores } = useTema();
+  const estilos = usarEstilos();
   const router = useRouter();
-  const { isDark } = useTheme();
-  const c = getCores(isDark);
 
   return (
-    <View style={[estilos.tela, { backgroundColor: c.fundo }]}>
-      <Text style={[estilos.titulo, { color: c.texto }]}>Rastreador de Micro-hábitos</Text>
-      <Text style={[estilos.subtitulo, { color: c.textoFraco }]}>
-        Versão: Aula 8 (Hooks, Zustand e Persistência Local)
-      </Text>
+    <ScrollView style={estilos.tela} contentContainerStyle={estilos.conteudo}>
+      <MolduraPixel variante="madeira">
+        <View style={estilos.cabecalho}>
+          <IconePixel nome="sobre" cor={cores.textoInvertido} />
+          <TextoPixel variante="tituloTela" cor={cores.textoInvertido}>
+            Sobre
+          </TextoPixel>
+        </View>
+      </MolduraPixel>
 
-      <Text style={[estilos.descricao, { color: c.textoFraco }]}>
-        Acompanhe seus hábitos diários com estado global compartilhado via Zustand e persistência em disco com AsyncStorage e SQLite.
-      </Text>
+      <MolduraPixel>
+        <TextoPixel variante="tituloSecao">RASTREADOR DE MICRO-HÁBITOS</TextoPixel>
+        <DividerPixel />
+        <TextoPixel variante="corpo">
+          Acompanhe seus hábitos diários com estado global compartilhado via
+          Zustand e persistência em disco com AsyncStorage e SQLite.
+        </TextoPixel>
+      </MolduraPixel>
 
-      <Pressable onPress={() => router.back()} style={estilos.botao}>
-        <Text style={estilos.textoBotao}>Voltar</Text>
-      </Pressable>
-    </View>
+      <MolduraPixel variante="afundada">
+        <TextoPixel variante="rotulo">VERSÃO</TextoPixel>
+        <TextoPixel variante="corpo">Aula 8 — Hooks, Zustand e Persistência Local</TextoPixel>
+      </MolduraPixel>
+
+      <BotaoPixel rotulo="VOLTAR" largura onPress={() => router.back()} />
+    </ScrollView>
   );
 }
 
 export default TelaSobre;
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1, padding: 24, gap: 16, justifyContent: 'center' },
-  titulo: { fontSize: 22, fontWeight: '700' },
-  subtitulo: { fontSize: 16 },
-  descricao: { fontSize: 14, lineHeight: 20 },
-  botao: {
-    backgroundColor: '#f26522',
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  textoBotao: { color: '#fff', fontWeight: '700', fontSize: 16 },
-});
+const usarEstilos = criarEstilos(({ papeis }) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: papeis.fundoTela },
+    conteudo: { padding: espacamento.lg, gap: espacamento.lg },
+    cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espacamento.md },
+  }),
+);

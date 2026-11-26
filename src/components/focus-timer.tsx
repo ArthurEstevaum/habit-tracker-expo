@@ -2,17 +2,22 @@
 // Onde: src/components/focus-timer.tsx
 
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { useTheme } from '../context/theme-context';
-import { getCores } from '../theme';
+import { StyleSheet, View } from 'react-native';
+
+import {
+  BotaoPixel,
+  DividerPixel,
+  MolduraPixel,
+  TextoPixel,
+} from './pixel';
+import { criarEstilos, espacamento } from '../theme';
 
 type FocusTimerProps = {
   onSaveSession?: (seconds: number) => void;
 };
 
 export default function FocusTimer({ onSaveSession }: FocusTimerProps) {
-  const { isDark } = useTheme();
-  const c = getCores(isDark);
+  const estilos = usarEstilos();
   const [seconds, setSeconds] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
 
@@ -32,40 +37,45 @@ export default function FocusTimer({ onSaveSession }: FocusTimerProps) {
   };
 
   return (
-    <View style={[styles.box, { backgroundColor: c.cartao }]}>
-      <Text style={[styles.timer, { color: c.texto }]}>{seconds}s</Text>
-      <View style={styles.actions}>
-        <Pressable
-          style={styles.button}
-          onPress={() => setIsRunning((prev) => !prev)}
-        >
-          <Text style={styles.buttonText}>{isRunning ? 'Pausar' : 'Iniciar Foco'}</Text>
-        </Pressable>
-        <Pressable style={[styles.button, styles.resetButton]} onPress={handleReset}>
-          <Text style={styles.buttonText}>Zerar</Text>
-        </Pressable>
+    <MolduraPixel>
+      <TextoPixel variante="tituloSecao">CRONÔMETRO DE FOCO</TextoPixel>
+      <DividerPixel />
+
+      <View style={estilos.mostrador}>
+        <MolduraPixel variante="afundada" recuo={espacamento.md}>
+          <TextoPixel variante="cronometro">{seconds}s</TextoPixel>
+        </MolduraPixel>
       </View>
-      {onSaveSession && seconds > 0 && (
-        <Pressable
-          style={[styles.button, styles.saveButton]}
+
+      <View style={estilos.acoes}>
+        <BotaoPixel
+          rotulo={isRunning ? 'PAUSAR' : 'INICIAR FOCO'}
+          variante={isRunning ? 'madeira' : 'sucesso'}
+          onPress={() => setIsRunning((prev) => !prev)}
+        />
+        <BotaoPixel rotulo="ZERAR" onPress={handleReset} disabled={seconds === 0} />
+      </View>
+
+      {onSaveSession && seconds > 0 ? (
+        <BotaoPixel
+          rotulo="SALVAR SESSÃO"
+          variante="sucesso"
+          largura
+          style={estilos.salvar}
           onPress={() => {
             onSaveSession(seconds);
             handleReset();
           }}
-        >
-          <Text style={styles.buttonText}>Salvar sessão</Text>
-        </Pressable>
-      )}
-    </View>
+        />
+      ) : null}
+    </MolduraPixel>
   );
 }
 
-const styles = StyleSheet.create({
-  box: { padding: 20, alignItems: 'center', borderRadius: 12 },
-  timer: { fontSize: 36, fontWeight: 'bold', marginBottom: 16 },
-  actions: { flexDirection: 'row', gap: 12 },
-  button: { backgroundColor: '#FF6002', paddingVertical: 10, paddingHorizontal: 20, borderRadius: 8 },
-  resetButton: { backgroundColor: '#555' },
-  saveButton: { backgroundColor: '#2E7D32', marginTop: 12 },
-  buttonText: { color: '#fff', fontWeight: 'bold' },
-});
+const usarEstilos = criarEstilos(() =>
+  StyleSheet.create({
+    mostrador: { alignItems: 'center', marginBottom: espacamento.md },
+    acoes: { flexDirection: 'row', gap: espacamento.md, flexWrap: 'wrap' },
+    salvar: { marginTop: espacamento.md },
+  }),
+);

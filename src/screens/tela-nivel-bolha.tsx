@@ -29,8 +29,9 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Accelerometer } from 'expo-sensors';
 import type { EventSubscription } from 'expo-modules-core';
+import { RAIO, criarEstilos, espacamento, useTema } from '../theme';
+import { IconePixel, TextoPixel } from '../components/pixel';
 
-import { cores, espaco, tipografia } from '../theme';
 
 // TODO 5.30: escolha o intervalo de atualização CONSCIENTEMENTE e justifique aqui.
 //           O comentário vale nota, e o que se avalia nele é se você entendeu a troca:
@@ -75,6 +76,8 @@ function limitar(valor: number, limite: number): number {
 }
 
 export function TelaNivelBolha() {
+  const { cores, papeis, tipografia } = useTema();
+  const estilos = usarEstilos();
   const [assinatura, setAssinatura] = useState<EventSubscription | null>(null);
   const [inclinacao, setInclinacao] = useState({ x: 0, y: 0 });
   const [indisponivel, setIndisponivel] = useState(false);
@@ -153,7 +156,15 @@ export function TelaNivelBolha() {
       <Text style={estilos.leitura}>
         x: {inclinacao.x.toFixed(2)} g · y: {inclinacao.y.toFixed(2)} g
       </Text>
-      <Text style={estilos.status}>{plano ? '✅ plano' : '↔️ inclinado'}</Text>
+      {/* Emoji renderiza na fonte de emoji do sistema, não na pixel — o ícone
+          vetorial mantém o visual coerente e acompanha a paleta. */}
+      <View style={estilos.status}>
+        <IconePixel
+          nome={plano ? 'confirmar' : 'progresso'}
+          cor={plano ? cores.gramaEscura : cores.ouroEscuro}
+        />
+        <TextoPixel variante="corpoForte">{plano ? 'plano' : 'inclinado'}</TextoPixel>
+      </View>
 
       <View style={estilos.botoes}>
         <Pressable
@@ -188,53 +199,55 @@ export function TelaNivelBolha() {
   );
 }
 
-const estilos = StyleSheet.create({
-  tela: {
-    flex: 1,
-    padding: espaco.lg,
-    gap: espaco.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: cores.fundo,
-  },
-  titulo: tipografia.titulo,
-  legenda: { ...tipografia.legenda, textAlign: 'center' },
-  erro: { ...tipografia.legenda, color: cores.erro },
-  area: {
-    width: RAIO_AREA * 2,
-    height: RAIO_AREA * 2,
-    borderRadius: RAIO_AREA,
-    borderWidth: 2,
-    borderColor: cores.textoFraco,
-    backgroundColor: cores.cartao,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  mira: {
-    width: RAIO_BOLHA * 2 + espaco.sm,
-    height: RAIO_BOLHA * 2 + espaco.sm,
-    borderRadius: RAIO_BOLHA + espaco.xs,
-    borderWidth: 1,
-    borderColor: cores.textoFraco,
-  },
-  bolha: {
-    position: 'absolute',
-    width: RAIO_BOLHA * 2,
-    height: RAIO_BOLHA * 2,
-    borderRadius: RAIO_BOLHA,
-  },
-  bolhaPlana: { backgroundColor: cores.sucesso },
-  bolhaTorta: { backgroundColor: cores.primaria },
-  leitura: { ...tipografia.corpo, fontVariant: ['tabular-nums'] },
-  status: { ...tipografia.corpo, fontWeight: '700' },
-  botoes: { flexDirection: 'row', gap: espaco.sm },
-  botao: {
-    backgroundColor: cores.primaria,
-    paddingVertical: espaco.sm + espaco.xs,
-    paddingHorizontal: espaco.lg,
-    borderRadius: espaco.sm,
-  },
-  pressionado: { opacity: 0.7 },
-  desabilitado: { opacity: 0.4 },
-  textoBotao: { ...tipografia.corpo, color: cores.cartao, fontWeight: '700' },
-});
+const usarEstilos = criarEstilos(({ cores, papeis, tipografia }) =>
+  StyleSheet.create({
+    tela: {
+      flex: 1,
+      padding: espacamento.xl,
+      gap: espacamento.lg,
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: papeis.fundoTela,
+    },
+    titulo: tipografia.tituloTela,
+    legenda: { ...tipografia.rotulo, textAlign: 'center' },
+    erro: { ...tipografia.rotulo, color: papeis.perigo },
+    area: {
+      width: RAIO_AREA * 2,
+      height: RAIO_AREA * 2,
+      borderRadius: RAIO_AREA,
+      borderWidth: 2,
+      borderColor: cores.textoSuave,
+      backgroundColor: papeis.fundoPainel,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    mira: {
+      width: RAIO_BOLHA * 2 + espacamento.sm,
+      height: RAIO_BOLHA * 2 + espacamento.sm,
+      borderRadius: RAIO_BOLHA + espacamento.xs,
+      borderWidth: 1,
+      borderColor: cores.textoSuave,
+    },
+    bolha: {
+      position: 'absolute',
+      width: RAIO_BOLHA * 2,
+      height: RAIO_BOLHA * 2,
+      borderRadius: RAIO_BOLHA,
+    },
+    bolhaPlana: { backgroundColor: papeis.sucesso },
+    bolhaTorta: { backgroundColor: papeis.destaque },
+    leitura: { ...tipografia.corpo, fontVariant: ['tabular-nums'] },
+    status: { flexDirection: 'row', alignItems: 'center', gap: espacamento.sm },
+    botoes: { flexDirection: 'row', gap: espacamento.sm },
+    botao: {
+      backgroundColor: papeis.destaque,
+      paddingVertical: espacamento.sm + espacamento.xs,
+      paddingHorizontal: espacamento.xl,
+      borderRadius: RAIO,
+    },
+    pressionado: { opacity: 0.7 },
+    desabilitado: { opacity: 0.4 },
+    textoBotao: { ...tipografia.corpoForte, color: papeis.fundoPainel },
+  }),
+);

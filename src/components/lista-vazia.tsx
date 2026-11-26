@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native';
 
-import { cores, espaco, tipografia } from '../theme';
 import { BotaoAcao } from './botao-acao';
+import { criarEstilos, espacamento } from '../theme';
 
 type ListaVaziaProps = {
   primeiroAcesso: boolean;
@@ -10,19 +10,20 @@ type ListaVaziaProps = {
 };
 
 export function ListaVazia(props: ListaVaziaProps) {
+  const estilos = usarEstilos();
   if (props.primeiroAcesso) { 
     return (
-      <View style={styles.vazio}>
-        <Text style={styles.titulo}>Nenhum hábito cadastrado</Text>
-        <Text style={styles.apoio}>Toque em “Novo hábito” para começar.</Text>
+      <View style={estilos.vazio}>
+        <Text style={estilos.titulo}>Nenhum hábito cadastrado</Text>
+        <Text style={estilos.apoio}>Toque em “Novo hábito” para começar.</Text>
       </View>
     );
   }
 
   return (
-    <View style={styles.vazio}>
-      <Text style={styles.titulo}>Nenhum hábito encontrado</Text>
-      <Text style={styles.apoio}>Limpe o campo de busca para ver todos os hábitos.</Text>
+    <View style={estilos.vazio}>
+      <Text style={estilos.titulo}>Nenhum hábito encontrado</Text>
+      <Text style={estilos.apoio}>Limpe o campo de busca para ver todos os hábitos.</Text>
       <BotaoAcao
         rotulo="Limpar busca"
         onPressionar={props.onLimparBusca}
@@ -31,8 +32,10 @@ export function ListaVazia(props: ListaVaziaProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  vazio: { alignItems: 'center', gap: espaco.xs, paddingVertical: espaco.lg * 2 },
-  titulo: { ...tipografia.corpo, fontWeight: '600', color: cores.texto },
-  apoio: { ...tipografia.legenda, textAlign: 'center' },
-});
+const usarEstilos = criarEstilos(({ cores, tipografia }) =>
+  StyleSheet.create({
+    vazio: { alignItems: 'center', gap: espacamento.xs, paddingVertical: espacamento.xl * 2 },
+    titulo: { ...tipografia.corpoForte,  color: cores.texto },
+    apoio: { ...tipografia.rotulo, textAlign: 'center' },
+  }),
+);

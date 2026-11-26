@@ -4,10 +4,18 @@
 // Atividade 1 — Registrar Foto do Hábito (Galeria + Câmera)
 
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
+
+import {
+  BotaoPixel,
+  IconePixel,
+  MolduraPixel,
+  TextoPixel,
+} from '../components/pixel';
+import { bordas, criarEstilos, espacamento, useTema } from '../theme';
 
 type Falha = 'camera-negada' | 'camera-bloqueada';
 
@@ -26,6 +34,8 @@ const OPCOES: ImagePicker.ImagePickerOptions = {
 };
 
 export function TelaRegistrarFoto() {
+  const { cores } = useTema();
+  const estilos = usarEstilos();
   const router = useRouter();
   const [fotoUri, setFotoUri] = useState<string | null>(null);
   const [falha, setFalha] = useState<Falha | null>(null);
@@ -56,50 +66,66 @@ export function TelaRegistrarFoto() {
 
   return (
     <View style={estilos.tela}>
-      {fotoUri ? (
-        <Image
-          source={{ uri: fotoUri }}
-          style={estilos.previa}
-          contentFit="cover"
-          transition={300}
-        />
-      ) : (
-        <View style={[estilos.previa, estilos.semFoto]}>
-          <Text>Nenhuma foto ainda</Text>
-        </View>
-      )}
+      {/* A moldura afundada faz a prévia parecer encaixada no painel, e o
+          recuo zero evita borda dupla em volta da imagem. */}
+      <MolduraPixel variante="afundada" recuo={0}>
+        {fotoUri ? (
+          <Image
+            source={{ uri: fotoUri }}
+            style={estilos.previa}
+            contentFit="cover"
+            transition={300}
+          />
+        ) : (
+          <View style={[estilos.previa, estilos.semFoto]}>
+            <IconePixel nome="camera" cor={cores.textoDesabilitado} />
+            <TextoPixel variante="rotulo" cor={cores.textoDesabilitado}>
+              NENHUMA FOTO AINDA
+            </TextoPixel>
+          </View>
+        )}
+      </MolduraPixel>
 
-      <Pressable onPress={tirarFoto} style={estilos.botao}>
-        <Text style={estilos.textoBotao}>Tirar foto</Text>
-      </Pressable>
+      <BotaoPixel rotulo="TIRAR FOTO" variante="sucesso" largura onPress={tirarFoto} />
+      <BotaoPixel rotulo="ESCOLHER DA GALERIA" largura onPress={escolherDaGaleria} />
 
-      <Pressable onPress={escolherDaGaleria} style={estilos.botaoSecundario}>
-        <Text style={estilos.textoBotaoSecundario}>Escolher da galeria</Text>
-      </Pressable>
+      {falha ? (
+        <MolduraPixel variante="afundada">
+          <TextoPixel variante="corpo" cor={cores.rubi}>
+            {MENSAGENS[falha]}
+          </TextoPixel>
+        </MolduraPixel>
+      ) : null}
 
-      {falha && <Text style={estilos.erro}>{MENSAGENS[falha]}</Text>}
-
-      <Pressable
-        onPress={() => router.back()}
+      <BotaoPixel
+        rotulo="CONCLUIR"
+        variante="madeira"
+        largura
         disabled={!fotoUri}
-        style={[estilos.botao, !fotoUri && estilos.desligado]}
-      >
-        <Text style={estilos.textoBotao}>Concluir</Text>
-      </Pressable>
+        onPress={() => router.back()}
+      />
     </View>
   );
 }
 
 export default TelaRegistrarFoto;
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1, padding: 24, gap: 16 },
-  previa: { width: '100%', aspectRatio: 4 / 3, borderRadius: 12 },
-  semFoto: { backgroundColor: '#eee', alignItems: 'center', justifyContent: 'center' },
-  botao: { backgroundColor: '#f26522', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
-  botaoSecundario: { borderWidth: 2, borderColor: '#f26522', paddingVertical: 12, borderRadius: 10, alignItems: 'center' },
-  textoBotao: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  textoBotaoSecundario: { color: '#f26522', fontWeight: '700', fontSize: 16 },
-  desligado: { opacity: 0.4 },
-  erro: { fontSize: 15, color: '#b00020' },
-});
+const usarEstilos = criarEstilos(({ cores, papeis }) =>
+  StyleSheet.create({
+    tela: {
+      flex: 1,
+      backgroundColor: papeis.fundoTela,
+      padding: espacamento.lg,
+      gap: espacamento.md,
+    },
+    previa: { width: '100%', aspectRatio: 4 / 3 },
+    semFoto: {
+      backgroundColor: cores.pergaminhoEscuro,
+      alignItems: 'center',
+      justifyContent: 'center',
+      gap: espacamento.sm,
+      borderWidth: bordas.fina,
+      borderColor: cores.pergaminhoEscuro,
+    },
+  }),
+);

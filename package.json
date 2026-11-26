@@ -4,11 +4,15 @@
   "private": true,
   "main": "expo-router/entry",
   "dependencies": {
+    "@expo-google-fonts/pixelify-sans": "^0.4.2",
+    "@expo-google-fonts/silkscreen": "^0.4.2",
     "@expo/vector-icons": "^15.0.2",
     "@react-native-async-storage/async-storage": "2.2.0",
     "expo": "^58.0.0",
+    "expo-build-properties": "~58.0.12",
     "expo-camera": "~58.0.13",
     "expo-constants": "~58.0.13",
+    "expo-font": "~58.0.12",
     "expo-image": "~58.0.17",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.14",
@@ -16,8 +20,10 @@
     "expo-notifications": "~58.1.6",
     "expo-router": "~58.0.27",
     "expo-sensors": "~58.0.4",
+    "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.15",
     "expo-status-bar": "~58.0.4",
+    "pixelarticons": "^2.4.2",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-native": "0.88.1",
@@ -25,6 +31,7 @@
     "react-native-reanimated": "4.7.1",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.30.0",
+    "react-native-svg": "15.16.0",
     "react-native-virtualized-view": "^1.0.0",
     "react-native-worklets": "0.13.0",
     "zustand": "^5.0.16"
@@ -36,7 +43,13 @@
   },
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios"
+    "android": "expo run:android",
+    "ios": "expo run:ios",
+    "icones": "node scripts/gerar-icones.mjs",
+    "typecheck": "tsc --noEmit",
+    "contraste": "node scripts/verificar-contraste.mjs",
+    "icones-app": "node scripts/gerar-icones-app.mjs",
+    "start:go": "expo start --android",
+    "android:build": "cd android && ./gradlew assembleDebug --no-daemon -PreactNativeArchitectures=arm64-v8a -Dorg.gradle.jvmargs=-Xmx1280m -Dorg.gradle.parallel=false --max-workers=1"
   }
 }

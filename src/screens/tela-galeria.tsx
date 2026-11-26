@@ -7,21 +7,36 @@
 // para recortar múltiplas imagens em lote antes de devolvê-las ao app.
 
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { FlatList, StyleSheet, View } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
+
 // Regra de ouro da arquitetura: o componente de miniatura mora em src/components/,
 // NUNCA declarado dentro de src/app/ para não gerar rotas fantasmas.
 import { MiniaturaFoto } from '../components/miniatura-foto';
+import { BotaoPixel, IconePixel, MolduraPixel, TextoPixel } from '../components/pixel';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 function renderMiniatura({ item }: { item: ImagePicker.ImagePickerAsset }) {
   return <MiniaturaFoto item={item} />;
 }
 
 function ListaVazia() {
-  return <Text style={estilos.vazio}>Nenhuma foto escolhida ainda.</Text>;
+  const { cores } = useTema();
+
+  return (
+    <MolduraPixel variante="afundada">
+      <View style={{ alignItems: 'center', gap: espacamento.sm }}>
+        <IconePixel nome="galeria" cor={cores.textoDesabilitado} />
+        <TextoPixel variante="rotulo" cor={cores.textoDesabilitado}>
+          NENHUMA FOTO ESCOLHIDA AINDA
+        </TextoPixel>
+      </View>
+    </MolduraPixel>
+  );
 }
 
 export function TelaGaleria() {
+  const estilos = usarEstilos();
   const [fotos, setFotos] = useState<ImagePicker.ImagePickerAsset[]>([]);
 
   async function escolherFotos() {
@@ -38,9 +53,12 @@ export function TelaGaleria() {
 
   return (
     <View style={estilos.tela}>
-      <Pressable onPress={escolherFotos} style={estilos.botao}>
-        <Text style={estilos.textoBotao}>Escolher até 6 fotos</Text>
-      </Pressable>
+      <BotaoPixel
+        rotulo="ESCOLHER ATÉ 6 FOTOS"
+        variante="sucesso"
+        largura
+        onPress={escolherFotos}
+      />
 
       <FlatList
         data={fotos}
@@ -57,11 +75,15 @@ export function TelaGaleria() {
 
 export default TelaGaleria;
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1, padding: 24, gap: 16 },
-  botao: { backgroundColor: '#f26522', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
-  textoBotao: { color: '#fff', fontWeight: '700', fontSize: 16 },
-  grade: { gap: 8 },
-  linha: { gap: 8 },
-  vazio: { fontSize: 15, color: '#666', textAlign: 'center', marginTop: 24 },
-});
+const usarEstilos = criarEstilos(({ papeis }) =>
+  StyleSheet.create({
+    tela: {
+      flex: 1,
+      backgroundColor: papeis.fundoTela,
+      padding: espacamento.lg,
+      gap: espacamento.lg,
+    },
+    grade: { gap: espacamento.sm },
+    linha: { gap: espacamento.sm },
+  }),
+);

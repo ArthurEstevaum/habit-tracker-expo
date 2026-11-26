@@ -7,9 +7,19 @@ import {
 import { SchedulableTriggerInputTypes } from 'expo-notifications/build/Notifications.types';
 import { scheduleNotificationAsync } from 'expo-notifications/build/scheduleNotificationAsync';
 import { useEffect, useState } from 'react';
-import { AppState, Pressable, StyleSheet, Text, View } from 'react-native';
+import { AppState, StyleSheet, View } from 'react-native';
+
+import {
+  BotaoPixel,
+  DividerPixel,
+  IconePixel,
+  MolduraPixel,
+  TextoPixel,
+} from '../components/pixel';
+import { criarEstilos, espacamento } from '../theme';
 
 export function TelaNotificacoes() {
+  const estilos = usarEstilos();
   const router = useRouter();
   const [permissionGranted, setPermissionGranted] = useState(false);
 
@@ -79,18 +89,46 @@ export function TelaNotificacoes() {
   };
 
   return (
-    <View style={styles.container}>
-      <Pressable onPress={handleSchedule} style={styles.botao}>
-        <Text style={styles.textoBotao}>Agendar notificação em 5s</Text>
-      </Pressable>
+    <View style={estilos.tela}>
+      <MolduraPixel>
+        <View style={estilos.cabecalho}>
+          <IconePixel nome="notificacoes" />
+          <TextoPixel variante="tituloSecao">LEMBRETES</TextoPixel>
+        </View>
+        <DividerPixel />
+        <TextoPixel variante="corpo">
+          {permissionGranted
+            ? 'Permissão concedida. O lembrete abre o detalhe do hábito ao ser tocado.'
+            : 'Permissão de notificação não concedida — autorize nas configurações do sistema.'}
+        </TextoPixel>
+        <View style={estilos.acao}>
+          <BotaoPixel
+            rotulo="AGENDAR EM 5S"
+            variante={permissionGranted ? 'sucesso' : 'madeira'}
+            largura
+            disabled={!permissionGranted}
+            onPress={handleSchedule}
+          />
+        </View>
+      </MolduraPixel>
+
+      <BotaoPixel rotulo="VOLTAR" largura onPress={() => router.back()} />
     </View>
   );
 }
 
 export default TelaNotificacoes;
 
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 24 },
-  botao: { backgroundColor: '#f26522', paddingVertical: 14, paddingHorizontal: 24, borderRadius: 10 },
-  textoBotao: { color: '#fff', fontWeight: '700', fontSize: 16 },
-});
+const usarEstilos = criarEstilos(({ papeis }) =>
+  StyleSheet.create({
+    tela: {
+      flex: 1,
+      backgroundColor: papeis.fundoTela,
+      justifyContent: 'center',
+      padding: espacamento.lg,
+      gap: espacamento.lg,
+    },
+    cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espacamento.md },
+    acao: { marginTop: espacamento.md },
+  }),
+);

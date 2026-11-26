@@ -1,49 +1,74 @@
 // components/card-habito-interativo.tsx
 import { useState } from 'react';
-import { View, Text, Switch, Button, StyleSheet } from 'react-native';
+import { StyleSheet, Switch, View } from 'react-native';
+
+import { BotaoPixel, CheckboxPixel, DividerPixel, MolduraPixel, TextoPixel } from './pixel';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 export default function CardHabitoInterativo() {
-    const [concluido, setConcluido] = useState(false);
-    const [lembrete, setLembrete] = useState(false);
+  const { cores, papeis } = useTema();
+  const estilos = usarEstilos();
+  const [concluido, setConcluido] = useState(false);
+  const [lembrete, setLembrete] = useState(false);
 
-    // Forma de função: o novo valor deriva do anterior.
-    const alternar = () => { setConcluido(prev => !prev); };
+  // Forma de função: o novo valor deriva do anterior.
+  const alternar = () => {
+    setConcluido((prev) => !prev);
+  };
 
-    return (
-        // Array SOMA os estilos; ternário TROCARIA.
-        <View style={[styles.card, concluido && styles.cardConcluido]}>
-            <Text
-                style={[styles.titulo, concluido && styles.tituloConcluido]}
-                onPress={alternar}
-            >
-                Beber 2L de água
-            </Text>
+  return (
+    <MolduraPixel variante={concluido ? 'afundada' : 'pergaminho'}>
+      <View style={estilos.topo}>
+        <CheckboxPixel
+          marcado={concluido}
+          onToggle={alternar}
+          accessibilityLabel="Beber 2L de água"
+        />
+        <TextoPixel
+          variante="corpoForte"
+          cor={concluido ? cores.textoSuave : cores.texto}
+          style={[estilos.titulo, concluido ? estilos.tituloConcluido : null]}
+          onPress={alternar}
+        >
+          Beber 2L de água
+        </TextoPixel>
+      </View>
 
-            <View style={styles.linha}>
-                <Text style={styles.rotulo}>Lembrete diário</Text>
-                {/* Sem `value` o Switch volta sozinho ao valor anterior. */}
-                <Switch value={lembrete} onValueChange={setLembrete} />
-            </View>
+      <DividerPixel />
 
-            <Button title={concluido ? 'Desmarcar' : 'Marcar concluído'} onPress={alternar} />
-        </View>
-    );
+      <View style={estilos.linha}>
+        <TextoPixel variante="corpo">Lembrete diário</TextoPixel>
+        {/* Sem `value` o Switch volta sozinho ao valor anterior. */}
+        <Switch
+          value={lembrete}
+          onValueChange={setLembrete}
+          trackColor={{ false: cores.pergaminhoEscuro, true: papeis.sucesso }}
+          thumbColor={cores.pergaminhoClaro}
+        />
+      </View>
+
+      <BotaoPixel
+        rotulo={concluido ? 'DESMARCAR' : 'MARCAR CONCLUÍDO'}
+        variante={concluido ? 'madeira' : 'sucesso'}
+        largura
+        style={estilos.acao}
+        onPress={alternar}
+      />
+    </MolduraPixel>
+  );
 }
 
-const styles = StyleSheet.create({
-    card: {
-        padding: 16,
-        borderRadius: 12,
-        backgroundColor: '#fff',
-        gap: 8,
-    },
-    cardConcluido: { backgroundColor: '#f2f8f2' },
-    titulo: { fontSize: 18, fontWeight: '600' },
-    tituloConcluido: { textDecorationLine: 'line-through', color: '#6b6459' },
+const usarEstilos = criarEstilos(() =>
+  StyleSheet.create({
+    topo: { flexDirection: 'row', alignItems: 'center', gap: espacamento.md },
+    titulo: { flex: 1 },
+    tituloConcluido: { textDecorationLine: 'line-through' },
     linha: {
-        flexDirection: 'row',
-        justifyContent: 'space-between',
-        alignItems: 'center',
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginBottom: espacamento.md,
     },
-    rotulo: { fontSize: 14 },
-});
+    acao: { marginTop: espacamento.xs },
+  }),
+);

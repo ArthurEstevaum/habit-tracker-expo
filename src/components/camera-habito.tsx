@@ -19,8 +19,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import { RAIO, criarEstilos, espacamento, useTema } from '../theme';
 
-import { cores, espaco, tipografia } from '../theme';
 
 export type CameraHabitoProps = {
   onCapturar: (fotoUri: string) => void;
@@ -28,6 +28,8 @@ export type CameraHabitoProps = {
 };
 
 export function CameraHabito({ onCapturar, onCancelar }: CameraHabitoProps) {
+  const { papeis, tipografia } = useTema();
+  const estilos = usarEstilos();
   const [permissao, pedirPermissao] = useCameraPermissions();
   const [camera, setCamera] = useState<CameraView | null>(null);
   const [lado, setLado] = useState<'back' | 'front'>('back');
@@ -177,28 +179,38 @@ export function CameraHabito({ onCapturar, onCancelar }: CameraHabitoProps) {
   );
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: '#111' },
-  centro: { alignItems: 'center', justifyContent: 'center', padding: espaco.lg, gap: espaco.md },
-  camera: { flex: 1 },
-  aviso: { ...tipografia.corpo, color: cores.cartao, textAlign: 'center' },
-  erro: { ...tipografia.legenda, color: '#ff8a80', padding: espaco.sm, textAlign: 'center' },
-  painel: { padding: espaco.md, gap: espaco.sm, backgroundColor: '#1b1b1b' },
-  botao: {
-    backgroundColor: cores.primaria,
-    paddingVertical: espaco.sm + espaco.xs,
-    borderRadius: espaco.sm,
-    alignItems: 'center',
-  },
-  botaoFantasma: {
-    borderWidth: 1,
-    borderColor: cores.primaria,
-    paddingVertical: espaco.sm + espaco.xs,
-    borderRadius: espaco.sm,
-    alignItems: 'center',
-  },
-  botaoPressionado: { opacity: 0.7 },
-  botaoDesabilitado: { opacity: 0.5 },
-  textoBotao: { ...tipografia.corpo, color: cores.cartao, fontWeight: '700' },
-  textoFantasma: { ...tipografia.corpo, color: cores.primaria, fontWeight: '600' },
-});
+/**
+ * O chrome da câmera é escuro nas DUAS paletas, de propósito: um visor com
+ * fundo claro falseia a exposição da cena e é contra a convenção de todo app
+ * de câmera. Por isso estes dois valores não vêm do tema.
+ */
+const VISOR = '#111111';
+const PAINEL_VISOR = '#1B1B1B';
+
+const usarEstilos = criarEstilos(({ cores, papeis, tipografia }) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: VISOR },
+    centro: { alignItems: 'center', justifyContent: 'center', padding: espacamento.xl, gap: espacamento.lg },
+    camera: { flex: 1 },
+    aviso: { ...tipografia.corpo, color: papeis.fundoPainel, textAlign: 'center' },
+    erro: { ...tipografia.rotulo, color: cores.rubiClaro, padding: espacamento.sm, textAlign: 'center' },
+    painel: { padding: espacamento.lg, gap: espacamento.sm, backgroundColor: PAINEL_VISOR },
+    botao: {
+      backgroundColor: papeis.destaque,
+      paddingVertical: espacamento.sm + espacamento.xs,
+      borderRadius: RAIO,
+      alignItems: 'center',
+    },
+    botaoFantasma: {
+      borderWidth: 1,
+      borderColor: papeis.destaque,
+      paddingVertical: espacamento.sm + espacamento.xs,
+      borderRadius: RAIO,
+      alignItems: 'center',
+    },
+    botaoPressionado: { opacity: 0.7 },
+    botaoDesabilitado: { opacity: 0.5 },
+    textoBotao: { ...tipografia.corpoForte, color: papeis.fundoPainel },
+    textoFantasma: { ...tipografia.corpoForte, color: papeis.destaque },
+  }),
+);

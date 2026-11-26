@@ -11,19 +11,18 @@ import {
 import { setNotificationHandler } from 'expo-notifications/build/NotificationsHandler';
 import { SchedulableTriggerInputTypes } from 'expo-notifications/build/Notifications.types';
 import { scheduleNotificationAsync } from 'expo-notifications/build/scheduleNotificationAsync';
-import {
-  AppState,
-  FlatList,
-  Pressable,
-  StyleSheet,
-  Text,
-  TextInput,
-  View,
-} from 'react-native';
+import { AppState, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { useTheme } from '../context/theme-context';
+import {
+  BotaoPixel,
+  CampoTextoPixel,
+  CheckboxPixel,
+  IconePixel,
+  MolduraPixel,
+  TextoPixel,
+} from '../components/pixel';
 import { useHabitStore } from '../store/use-habit-store';
-import { espaco, getCores } from '../theme';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 setNotificationHandler({
   handleNotification: async () => ({
@@ -35,12 +34,11 @@ setNotificationHandler({
 });
 
 export function TelaHabitos() {
+  const { cores } = useTema();
+  const estilos = usarEstilos();
   const router = useRouter();
   const [novoHabitoTexto, setNovoHabitoTexto] = useState('');
   const [permissionGranted, setPermissionGranted] = useState(false);
-
-  const { isDark } = useTheme();
-  const c = getCores(isDark);
   const habits = useHabitStore((s) => s.habits);
   const addHabit = useHabitStore((s) => s.addHabit);
   const toggleHabit = useHabitStore((s) => s.toggleHabit);
@@ -124,64 +122,89 @@ export function TelaHabitos() {
     });
   }
 
+  const concluidos = habits.filter((habit) => habit.done).length;
+
   return (
-    <View style={[styles.tela, { backgroundColor: c.fundo }]}>
-      <View style={styles.conteudo}>
-        <View style={styles.linhaInput}>
-          <TextInput
-            style={[styles.input, { backgroundColor: c.cartao, borderColor: c.textoFraco, color: c.texto }]}
+    <View style={estilos.tela}>
+      <View style={estilos.conteudo}>
+        <MolduraPixel variante="madeira" recuo={espacamento.md}>
+          <View style={estilos.cabecalho}>
+            <IconePixel nome="inicio" cor={cores.textoInvertido} />
+            <TextoPixel variante="tituloTela" cor={cores.textoInvertido}>
+              Hábitos de hoje
+            </TextoPixel>
+            <TextoPixel variante="corpoForte" cor={cores.textoInvertido}>
+              {concluidos}/{habits.length}
+            </TextoPixel>
+          </View>
+        </MolduraPixel>
+
+        <View style={estilos.linhaInput}>
+          <CampoTextoPixel
+            largura
             placeholder="Novo hábito..."
-            placeholderTextColor={c.textoFraco}
             value={novoHabitoTexto}
             onChangeText={setNovoHabitoTexto}
+            onSubmitEditing={handleAdicionarHabito}
+            returnKeyType="done"
           />
-          <Pressable style={styles.botaoAdicionar} onPress={handleAdicionarHabito}>
-            <Text style={styles.textoBotaoAdicionar}>+</Text>
-          </Pressable>
+          <BotaoPixel
+            rotulo="+"
+            variante="sucesso"
+            onPress={handleAdicionarHabito}
+            accessibilityLabel="Adicionar hábito"
+          />
         </View>
 
         <FlatList
           data={habits}
           keyExtractor={(item) => item.id}
-          ItemSeparatorComponent={() => <View style={styles.separador} />}
+          ItemSeparatorComponent={() => <View style={estilos.separador} />}
+          ListEmptyComponent={
+            <MolduraPixel variante="afundada">
+              <TextoPixel variante="corpo">
+                Nenhum hábito ainda. Escreva o primeiro acima.
+              </TextoPixel>
+            </MolduraPixel>
+          }
           renderItem={({ item }) => (
-            <View style={[styles.card, { backgroundColor: c.cartao }]}>
-              <Pressable
-                onPress={() => toggleHabit(item.id)}
-                style={styles.checkbox}
-                accessibilityRole="checkbox"
-                aria-checked={item.done}
+            <MolduraPixel recuo={espacamento.md} estiloConteudo={estilos.card}>
+              <CheckboxPixel
+                marcado={item.done}
+                onToggle={() => toggleHabit(item.id)}
                 accessibilityLabel={item.title}
-              >
-                <Text style={styles.checkboxTexto}>{item.done ? '✅' : '⬜'}</Text>
-              </Pressable>
+              />
 
-              <Pressable onPress={() => abrirDetalhe(item.id)} style={styles.cardTitulo}>
-                <Text
-                  style={[
-                    styles.tituloHabito,
-                    { color: c.texto },
-                    item.done && [styles.tituloConcluido, { color: c.textoFraco }],
-                  ]}
+              <Pressable onPress={() => abrirDetalhe(item.id)} style={estilos.cardTitulo}>
+                <TextoPixel
+                  variante="corpo"
+                  cor={item.done ? cores.textoSuave : cores.texto}
+                  style={item.done ? estilos.tituloConcluido : undefined}
                 >
                   {item.title}
-                </Text>
+                </TextoPixel>
               </Pressable>
-            </View>
+
+              <IconePixel nome="avancar" cor={cores.textoSuave} />
+            </MolduraPixel>
           )}
         />
       </View>
 
-      <View style={styles.rodape}>
-        <Pressable
+      <View style={estilos.rodape}>
+        <BotaoPixel
+          rotulo="AGENDAR LEMBRETE (5S)"
+          variante="madeira"
+          largura
           onPress={agendarLembrete}
-          style={({ pressed }) => [styles.botaoNotificacao, pressed && styles.botaoPressionado]}
-        >
-          <Text style={styles.textoBotaoRota}>Agendar notificação em 5s</Text>
-        </Pressable>
+        />
 
-        <Link href="/about" style={styles.linkSobre}>
-          Sobre o app
+        <Link href="/about" asChild>
+          <Pressable style={estilos.linkSobre}>
+            <TextoPixel variante="rotulo" cor={cores.textoSobreFundo}>
+              SOBRE O APP
+            </TextoPixel>
+          </Pressable>
         </Link>
       </View>
     </View>
@@ -190,59 +213,26 @@ export function TelaHabitos() {
 
 export default TelaHabitos;
 
-const styles = StyleSheet.create({
-  tela: { flex: 1 },
-  conteudo: { flex: 1, padding: espaco.md },
-  linhaInput: { flexDirection: 'row', gap: espaco.sm, marginBottom: espaco.md },
-  input: {
-    flex: 1,
-    borderWidth: 1,
-    borderRadius: espaco.sm,
-    paddingHorizontal: espaco.md,
-    paddingVertical: espaco.sm,
-    fontSize: 16,
-  },
-  botaoAdicionar: {
-    backgroundColor: '#FF6002',
-    paddingHorizontal: 18,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderRadius: espaco.sm,
-  },
-  textoBotaoAdicionar: { color: '#fff', fontSize: 22, fontWeight: '700' },
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: espaco.md,
-    borderRadius: espaco.sm,
-    gap: espaco.sm,
-  },
-  checkbox: { padding: 4 },
-  checkboxTexto: { fontSize: 18 },
-  cardTitulo: { flex: 1 },
-  tituloHabito: { fontSize: 16, fontWeight: '600' },
-  tituloConcluido: { textDecorationLine: 'line-through' },
-  separador: { height: espaco.sm },
-  rodape: { padding: espaco.md, gap: espaco.sm },
-  botaoNotificacao: {
-    backgroundColor: '#007AFF',
-    paddingVertical: 14,
-    borderRadius: 10,
-    alignItems: 'center',
-  },
-  textoBotaoRota: {
-    color: '#fff',
-    fontWeight: '700',
-    fontSize: 16,
-  },
-  botaoPressionado: {
-    opacity: 0.7,
-  },
-  linkSobre: {
-    fontSize: 16,
-    color: '#FF6002',
-    textDecorationLine: 'underline',
-    textAlign: 'center',
-    paddingVertical: 4,
-  },
-});
+const usarEstilos = criarEstilos(({ papeis }) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: papeis.fundoTela },
+    conteudo: { flex: 1, padding: espacamento.lg, gap: espacamento.md },
+    cabecalho: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: espacamento.md,
+    },
+    linhaInput: { flexDirection: 'row', gap: espacamento.sm, alignItems: 'stretch' },
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espacamento.md,
+    },
+    cardTitulo: { flex: 1 },
+    tituloConcluido: { textDecorationLine: 'line-through' },
+    separador: { height: espacamento.sm },
+    rodape: { padding: espacamento.lg, gap: espacamento.md },
+    linkSobre: { alignItems: 'center', paddingVertical: espacamento.xs },
+  }),
+);

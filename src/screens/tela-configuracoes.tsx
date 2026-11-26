@@ -1,44 +1,79 @@
 // Exercício 3 — useContext: Tema Claro/Escuro em todo o app
 // Onde: src/screens/tela-configuracoes.tsx (rota: src/app/settings.tsx)
+//
+// O `isDark` vem do ThemeProvider (useContext + AsyncStorage) e seleciona a
+// paleta pixel diurna ou noturna. Ver src/theme/cores.ts.
 
-import { StyleSheet, Switch, Text, View } from 'react-native';
-import { useTheme } from '../context/theme-context';
-import { getCores } from '../theme';
+import { ScrollView, StyleSheet, Switch, View } from 'react-native';
+import {
+  DividerPixel,
+  IconePixel,
+  MolduraPixel,
+  TextoPixel,
+} from '../components/pixel';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 export function TelaConfiguracoes() {
-  const { isDark, toggleTheme } = useTheme();
-  const c = getCores(isDark);
-
+  const { cores, papeis, isDark, alternarTema } = useTema();
+  const estilos = usarEstilos();
   return (
-    <View style={[styles.container, { backgroundColor: c.fundo }]}>
-      <Text style={[styles.titulo, { color: c.texto }]}>Configurações</Text>
-      <Text style={[styles.texto, { color: c.textoFraco }]}>
-        Gerencie preferências e o tema do aplicativo.
-      </Text>
+    <ScrollView style={estilos.tela} contentContainerStyle={estilos.conteudo}>
+      <MolduraPixel variante="madeira">
+        <View style={estilos.cabecalho}>
+          <IconePixel nome="configuracoes" cor={cores.textoInvertido} />
+          <TextoPixel variante="tituloTela" cor={cores.textoInvertido}>
+            Configurações
+          </TextoPixel>
+        </View>
+      </MolduraPixel>
 
-      <View style={[styles.linhaTema, { borderColor: c.textoFraco }]}>
-        <Text style={[styles.rotulo, { color: c.texto }]}>Modo Escuro</Text>
-        <Switch value={isDark} onValueChange={toggleTheme} />
-      </View>
-    </View>
+      <MolduraPixel>
+        <TextoPixel variante="tituloSecao">APARÊNCIA</TextoPixel>
+        <DividerPixel />
+        <View style={estilos.linhaTema}>
+          <View style={estilos.rotuloTema}>
+            <IconePixel nome={isDark ? 'noite' : 'manha'} />
+            <TextoPixel variante="corpo">Modo Escuro</TextoPixel>
+          </View>
+          <Switch
+            value={isDark}
+            onValueChange={alternarTema}
+            trackColor={{ false: cores.pergaminhoEscuro, true: papeis.sucesso }}
+            thumbColor={cores.pergaminhoClaro}
+            accessibilityLabel="Alternar entre a paleta diurna e a noturna"
+          />
+        </View>
+        <TextoPixel variante="rotulo">
+          {isDark
+            ? 'A fazenda à noite: fundo índigo e lamparina.'
+            : 'A fazenda de dia: madeira e pergaminho.'}
+        </TextoPixel>
+      </MolduraPixel>
+
+      <MolduraPixel variante="afundada">
+        <TextoPixel variante="tituloSecao">SOBRE OS DADOS</TextoPixel>
+        <DividerPixel />
+        <TextoPixel variante="corpo" cor={cores.textoSuave}>
+          Hábitos ficam no dispositivo, via AsyncStorage e SQLite.
+        </TextoPixel>
+      </MolduraPixel>
+    </ScrollView>
   );
 }
 
 export default TelaConfiguracoes;
 
-const styles = StyleSheet.create({
-  container: { flex: 1, justifyContent: 'center', alignItems: 'center', gap: 16, padding: 24 },
-  titulo: { fontSize: 20, fontWeight: '700' },
-  texto: { fontSize: 16, textAlign: 'center' },
-  linhaTema: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    width: '100%',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-  },
-  rotulo: { fontSize: 16, fontWeight: '600' },
-});
+const usarEstilos = criarEstilos(({ papeis }) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: papeis.fundoTela },
+    conteudo: { padding: espacamento.lg, gap: espacamento.lg },
+    cabecalho: { flexDirection: 'row', alignItems: 'center', gap: espacamento.md },
+    linhaTema: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: espacamento.sm,
+    },
+    rotuloTema: { flexDirection: 'row', alignItems: 'center', gap: espacamento.md },
+  }),
+);

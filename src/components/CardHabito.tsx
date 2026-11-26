@@ -7,7 +7,7 @@ import { Image } from 'expo-image';
 import type { Habito } from '../types/habito';
 import { corDoStatus, rotuloDoStatus } from '../utils/status-habito';
 import { formatarLocal } from '../lib/formatar-local';
-import { cores, espaco, tipografia } from '../theme';
+import { RAIO, criarEstilos, espacamento, useTema } from '../theme';
 
 export type CardHabitoProps = Pick<Habito, 'titulo' | 'categoria' | 'status'> & {
   onPress: () => void;
@@ -30,12 +30,14 @@ export function CardHabito({
   local,
   recyclingKey,
 }: CardHabitoProps) {
+  const { tipografia } = useTema();
+  const estilos = usarEstilos();
   return (
-    <Pressable onPress={onPress} style={[styles.card, destacado && styles.destaque]}>
+    <Pressable onPress={onPress} style={[estilos.card, destacado && estilos.destaque]}>
       {fotoUri ? (
         <Image
           source={{ uri: fotoUri }}
-          style={styles.miniatura}
+          style={estilos.miniatura}
           contentFit="cover"
           transition={200}
           recyclingKey={recyclingKey}
@@ -44,14 +46,14 @@ export function CardHabito({
       ) : (
         // Hábito sem foto ainda é um hábito: o espaço é reservado do mesmo tamanho para
         // que a lista não fique com cards de alturas diferentes.
-        <View style={[styles.miniatura, styles.miniaturaVazia]} />
+        <View style={[estilos.miniatura, estilos.miniaturaVazia]} />
       )}
 
-      <View style={styles.corpo}>
-        <Text style={tipografia.titulo} numberOfLines={2}>
+      <View style={estilos.corpo}>
+        <Text style={tipografia.tituloTela} numberOfLines={2}>
           {titulo}
         </Text>
-        <Text style={[styles.meta, { color: corDoStatus(status) }]}>
+        <Text style={[estilos.meta, { color: corDoStatus(status) }]}>
           {categoria} · {rotuloDoStatus(status)}
         </Text>
 
@@ -65,7 +67,7 @@ export function CardHabito({
             decide SE mostra, não COMO. Sem local, nada é renderizado — um hábito sem
             local ainda é um hábito. */}
         {local && (
-          <Text style={styles.local} numberOfLines={1}>
+          <Text style={estilos.local} numberOfLines={1}>
             {formatarLocal(local)}
           </Text>
         )}
@@ -74,36 +76,38 @@ export function CardHabito({
   );
 }
 
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: cores.cartao,
-    borderRadius: espaco.sm,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: cores.textoFraco,
-    padding: espaco.md,
-    gap: espaco.sm,
-  },
-  destaque: {
-    borderColor: cores.primaria,
-    borderWidth: 2,
-  },
-  miniatura: {
-    width: 64,
-    height: 64,
-    borderRadius: espaco.sm,
-    backgroundColor: cores.fundo,
-  },
-  miniaturaVazia: {
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: cores.textoFraco,
-    borderStyle: 'dashed',
-  },
-  corpo: { flex: 1, gap: espaco.xs },
-  meta: {
-    fontSize: tipografia.legenda.fontSize,
-    textTransform: 'capitalize',
-  },
-  local: tipografia.legenda,
-});
+const usarEstilos = criarEstilos(({ cores, papeis, tipografia }) =>
+  StyleSheet.create({
+    card: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: papeis.fundoPainel,
+      borderRadius: RAIO,
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: cores.textoSuave,
+      padding: espacamento.lg,
+      gap: espacamento.sm,
+    },
+    destaque: {
+      borderColor: papeis.destaque,
+      borderWidth: 2,
+    },
+    miniatura: {
+      width: 64,
+      height: 64,
+      borderRadius: RAIO,
+      backgroundColor: papeis.fundoTela,
+    },
+    miniaturaVazia: {
+      borderWidth: StyleSheet.hairlineWidth,
+      borderColor: cores.textoSuave,
+      borderStyle: 'dashed',
+    },
+    corpo: { flex: 1, gap: espacamento.xs },
+    meta: {
+      fontSize: tipografia.rotulo.fontSize,
+      textTransform: 'capitalize',
+    },
+    local: tipografia.rotulo,
+  }),
+);

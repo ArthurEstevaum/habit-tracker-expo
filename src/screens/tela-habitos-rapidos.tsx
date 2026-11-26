@@ -2,9 +2,17 @@
 // Onde: src/screens/tela-habitos-rapidos.tsx (rota: src/app/quick-habits.tsx)
 
 import { useState } from 'react';
-import { FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { useTheme } from '../context/theme-context';
-import { getCores } from '../theme';
+import { FlatList, Pressable, StyleSheet, View } from 'react-native';
+
+import {
+  BotaoPixel,
+  CampoTextoPixel,
+  CheckboxPixel,
+  IconePixel,
+  MolduraPixel,
+  TextoPixel,
+} from '../components/pixel';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 type HabitItem = {
   id: string;
@@ -13,8 +21,8 @@ type HabitItem = {
 };
 
 export function QuickHabitsScreen() {
-  const { isDark } = useTheme();
-  const c = getCores(isDark);
+  const { cores } = useTema();
+  const estilos = usarEstilos();
   const [text, setText] = useState('');
   const [totalClicks, setTotalClicks] = useState(0);
   const [habits, setHabits] = useState<HabitItem[]>([
@@ -41,35 +49,58 @@ export function QuickHabitsScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: c.fundo }]}>
-      <Text style={[styles.counter, { color: c.textoFraco }]}>Interações hoje: {totalClicks}</Text>
-      <View style={styles.row}>
-        <TextInput
-          style={[styles.input, { color: c.texto, backgroundColor: c.cartao }]}
+    <View style={estilos.container}>
+      <MolduraPixel variante="afundada" recuo={espacamento.md}>
+        <View style={estilos.contador}>
+          <IconePixel nome="energia" cor={cores.ouroEscuro} />
+          <TextoPixel variante="rotulo">INTERAÇÕES HOJE: {totalClicks}</TextoPixel>
+        </View>
+      </MolduraPixel>
+
+      <View style={estilos.linha}>
+        <CampoTextoPixel
+          largura
           value={text}
           onChangeText={setText}
           placeholder="Novo hábito..."
-          placeholderTextColor={c.textoFraco}
+          onSubmitEditing={handleAdd}
+          returnKeyType="done"
         />
-        <Pressable style={styles.addBtn} onPress={handleAdd}>
-          <Text style={styles.addBtnText}>+</Text>
-        </Pressable>
+        <BotaoPixel
+          rotulo="+"
+          variante="sucesso"
+          onPress={handleAdd}
+          accessibilityLabel="Adicionar hábito"
+        />
       </View>
 
       <FlatList
         data={habits}
         keyExtractor={(item) => item.id}
+        ItemSeparatorComponent={() => <View style={estilos.separador} />}
         renderItem={({ item }) => (
-          <View style={[styles.card, { borderColor: c.textoFraco }]}>
-            <Pressable style={styles.cardTitle} onPress={() => handleToggle(item.id)}>
-              <Text style={[styles.titleText, { color: c.texto }]}>
-                {item.done ? '✅' : '⬜'} {item.title}
-              </Text>
+          <MolduraPixel recuo={espacamento.md} estiloConteudo={estilos.card}>
+            <CheckboxPixel
+              marcado={item.done}
+              onToggle={() => handleToggle(item.id)}
+              accessibilityLabel={item.title}
+            />
+            <TextoPixel
+              variante="corpo"
+              cor={item.done ? cores.textoSuave : cores.texto}
+              style={[estilos.cardTitulo, item.done ? estilos.concluido : null]}
+            >
+              {item.title}
+            </TextoPixel>
+            <Pressable
+              onPress={() => handleRemove(item.id)}
+              accessibilityRole="button"
+              accessibilityLabel={`Excluir ${item.title}`}
+              hitSlop={espacamento.sm}
+            >
+              <IconePixel nome="fechar" cor={cores.rubi} />
             </Pressable>
-            <Pressable onPress={() => handleRemove(item.id)}>
-              <Text style={[styles.deleteText, { color: c.erro }]}>Excluir</Text>
-            </Pressable>
-          </View>
+          </MolduraPixel>
         )}
       />
     </View>
@@ -78,15 +109,19 @@ export function QuickHabitsScreen() {
 
 export default QuickHabitsScreen;
 
-const styles = StyleSheet.create({
-  container: { flex: 1, padding: 16 },
-  counter: { fontSize: 14, marginBottom: 12 },
-  row: { flexDirection: 'row', gap: 8, marginBottom: 16 },
-  input: { flex: 1, borderWidth: 1, borderColor: '#ccc', borderRadius: 8, paddingHorizontal: 12 },
-  addBtn: { backgroundColor: '#FF6002', paddingHorizontal: 18, justifyContent: 'center', borderRadius: 8 },
-  addBtnText: { color: '#fff', fontSize: 20, fontWeight: 'bold' },
-  card: { flexDirection: 'row', alignItems: 'center', padding: 12, borderBottomWidth: 1 },
-  cardTitle: { flex: 1 },
-  titleText: { fontSize: 16 },
-  deleteText: { fontWeight: 'bold' },
-});
+const usarEstilos = criarEstilos(({ papeis }) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: papeis.fundoTela,
+      padding: espacamento.lg,
+      gap: espacamento.md,
+    },
+    contador: { flexDirection: 'row', alignItems: 'center', gap: espacamento.sm },
+    linha: { flexDirection: 'row', gap: espacamento.sm, alignItems: 'stretch' },
+    card: { flexDirection: 'row', alignItems: 'center', gap: espacamento.md },
+    cardTitulo: { flex: 1 },
+    concluido: { textDecorationLine: 'line-through' },
+    separador: { height: espacamento.sm },
+  }),
+);

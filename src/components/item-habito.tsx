@@ -1,9 +1,9 @@
 import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { CardHabito } from './CardHabito';
-import { cores, espaco, tipografia } from '../theme';
 import type { Habito } from '../types/habito';
 import { rotuloDoStatus } from '../utils/status-habito';
+import { RAIO, criarEstilos, espacamento } from '../theme';
 
 export type ItemHabitoProps = {
   habito: Habito;
@@ -26,6 +26,7 @@ function descrever(habito: Habito): string {
 }
 
 export function ItemHabito({ habito, onAlternar, onRemover }: ItemHabitoProps) {
+  const estilos = usarEstilos();
   return (
     <Pressable
       onPress={() => onAlternar(habito.id)}
@@ -33,15 +34,15 @@ export function ItemHabito({ habito, onAlternar, onRemover }: ItemHabitoProps) {
       accessibilityRole="button"
       accessibilityLabel={descrever(habito)}
       hitSlop={{
-        top: espaco.md,
-        bottom: espaco.md,
-        left: espaco.md,
-        right: espaco.md,
+        top: espacamento.lg,
+        bottom: espacamento.lg,
+        left: espacamento.lg,
+        right: espacamento.lg,
       }}
       unstable_pressDelay={300}
       style={({ pressed }) => [
-        styles.item,
-        pressed && styles.itemPressionado,
+        estilos.item,
+        pressed && estilos.itemPressionado,
       ]}
     >
       {/* TODO 5.23: o <CardHabito> agora aceita `fotoUri`, `local` e `recyclingKey`.
@@ -68,17 +69,19 @@ export function ItemHabito({ habito, onAlternar, onRemover }: ItemHabitoProps) {
   );
 }
 
-const styles = StyleSheet.create({
-  item: {
-    backgroundColor: cores.cartao,
-    borderRadius: espaco.sm,
-    padding: espaco.md,
-    gap: espaco.xs,
-  },
-  itemPressionado: {
-    opacity: 0.9,
-    transform: [{ scale: 0.95 }],
-  },
-  titulo: tipografia.corpo,
-  legenda: tipografia.legenda,
-});
+const usarEstilos = criarEstilos(({ papeis, tipografia }) =>
+  StyleSheet.create({
+    item: {
+      backgroundColor: papeis.fundoPainel,
+      borderRadius: RAIO,
+      padding: espacamento.lg,
+      gap: espacamento.xs,
+    },
+    itemPressionado: {
+      opacity: 0.9,
+      transform: [{ scale: 0.95 }],
+    },
+    titulo: tipografia.corpo,
+    legenda: tipografia.rotulo,
+  }),
+);

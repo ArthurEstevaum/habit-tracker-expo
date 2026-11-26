@@ -1,4 +1,7 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
+
+import { IconePixel, MolduraPixel, TextoPixel } from './pixel';
+import { criarEstilos, espacamento, useTema } from '../theme';
 
 type CabecalhoProps = {
   total: number;
@@ -6,34 +9,40 @@ type CabecalhoProps = {
 };
 
 export function Cabecalho({ total, concluidos }: CabecalhoProps) {
+  const { cores } = useTema();
+  const estilos = usarEstilos();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Hábitos de hoje</Text>
-      <View style={styles.linha}>
-        <Text style={styles.meta}>Total: {total}</Text>
-        <Text style={styles.meta}>Concluídos: {concluidos}</Text>
+    <MolduraPixel variante="madeira" recuo={espacamento.md}>
+      <View style={estilos.topo}>
+        <IconePixel nome="calendario" cor={cores.textoInvertido} />
+        <TextoPixel variante="tituloTela" cor={cores.textoInvertido}>
+          Hábitos de hoje
+        </TextoPixel>
       </View>
-    </View>
+
+      <View style={estilos.linha}>
+        <TextoPixel variante="rotulo" cor={cores.textoInvertido}>
+          TOTAL: {total}
+        </TextoPixel>
+        <TextoPixel variante="rotulo" cor={cores.textoInvertido}>
+          CONCLUÍDOS: {concluidos}
+        </TextoPixel>
+      </View>
+    </MolduraPixel>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    padding: 16,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: '#e0e0e0',
-  },
-  titulo: {
-    fontSize: 20,
-    fontWeight: '600',
-    marginBottom: 8,
-  },
-  linha: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  meta: {
-    fontSize: 14,
-    color: '#616161',
-  },
-});
+export default Cabecalho;
+
+const usarEstilos = criarEstilos(() =>
+  StyleSheet.create({
+    topo: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: espacamento.md,
+      marginBottom: espacamento.sm,
+    },
+    linha: { flexDirection: 'row', justifyContent: 'space-between' },
+  }),
+);

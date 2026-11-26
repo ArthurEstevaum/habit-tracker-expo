@@ -34,8 +34,8 @@ import { BotaoAcao } from '../components/botao-acao';
 import { CameraHabito } from '../components/camera-habito';
 import { formatarLocal } from '../lib/formatar-local';
 import { MENSAGENS_FALHA_LOCAL, obterLocalAtual, type FalhaLocal } from '../services/localizacao';
-import { cores, espaco, tipografia } from '../theme';
 import type { CategoriaHabito, Habito, LocalHabito } from '../types/habito';
+import { RAIO, criarEstilos, espacamento, useTema } from '../theme';
 
 export type TelaRegistrarHabitoProps = {
   onSalvar: (habito: Habito) => void;
@@ -45,6 +45,8 @@ export type TelaRegistrarHabitoProps = {
 const CATEGORIAS: CategoriaHabito[] = ['saude', 'produtividade', 'mentalidade', 'sono'];
 
 export function TelaRegistrarHabito({ onSalvar, onCancelar }: TelaRegistrarHabitoProps) {
+  const { cores, papeis, tipografia } = useTema();
+  const estilos = usarEstilos();
   const [titulo, setTitulo] = useState('');
   const [categoria, setCategoria] = useState<CategoriaHabito>('saude');
 
@@ -242,46 +244,48 @@ export function TelaRegistrarHabito({ onSalvar, onCancelar }: TelaRegistrarHabit
   );
 }
 
-const estilos = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cores.fundo },
-  conteudo: { padding: espaco.md, gap: espaco.md, paddingBottom: espaco.lg * 2 },
-  titulo: tipografia.titulo,
-  campo: {
-    borderWidth: 1,
-    borderColor: cores.textoFraco,
-    borderRadius: espaco.sm,
-    padding: espaco.sm,
-    backgroundColor: cores.cartao,
-    fontSize: 16,
-  },
-  grupoCategorias: { flexDirection: 'row', flexWrap: 'wrap', gap: espaco.sm },
-  chip: {
-    paddingVertical: espaco.xs,
-    paddingHorizontal: espaco.sm + espaco.xs,
-    borderRadius: espaco.lg,
-    borderWidth: 1,
-    borderColor: cores.textoFraco,
-    backgroundColor: cores.cartao,
-  },
-  chipAtivo: { backgroundColor: cores.primaria, borderColor: cores.primaria },
-  chipTexto: { ...tipografia.legenda, color: cores.texto, textTransform: 'capitalize' },
-  chipTextoAtivo: { color: cores.cartao, fontWeight: '700' },
-  pressionado: { opacity: 0.8 },
-  bloco: {
-    backgroundColor: cores.cartao,
-    borderRadius: espaco.sm,
-    padding: espaco.md,
-    gap: espaco.sm,
-  },
-  rotuloBloco: { ...tipografia.corpo, fontWeight: '700' },
-  info: tipografia.corpo,
-  legenda: tipografia.legenda,
-  erro: { ...tipografia.legenda, color: cores.erro },
-  previa: {
-    width: '100%',
-    height: 200,
-    borderRadius: espaco.sm,
-    backgroundColor: cores.fundo,
-  },
-  rodape: { gap: espaco.sm },
-});
+const usarEstilos = criarEstilos(({ cores, papeis, tipografia }) =>
+  StyleSheet.create({
+    tela: { flex: 1, backgroundColor: papeis.fundoTela },
+    conteudo: { padding: espacamento.lg, gap: espacamento.lg, paddingBottom: espacamento.xl * 2 },
+    titulo: tipografia.tituloTela,
+    campo: {
+      borderWidth: 1,
+      borderColor: cores.textoSuave,
+      borderRadius: RAIO,
+      padding: espacamento.sm,
+      backgroundColor: papeis.fundoPainel,
+      ...tipografia.corpo,
+    },
+    grupoCategorias: { flexDirection: 'row', flexWrap: 'wrap', gap: espacamento.sm },
+    chip: {
+      paddingVertical: espacamento.xs,
+      paddingHorizontal: espacamento.sm + espacamento.xs,
+      borderRadius: RAIO,
+      borderWidth: 1,
+      borderColor: cores.textoSuave,
+      backgroundColor: papeis.fundoPainel,
+    },
+    chipAtivo: { backgroundColor: papeis.destaque, borderColor: papeis.destaque },
+    chipTexto: { ...tipografia.rotulo, color: cores.texto, textTransform: 'capitalize' },
+    chipTextoAtivo: { ...tipografia.corpoForte, color: cores.textoSobreAcento },
+    pressionado: { opacity: 0.8 },
+    bloco: {
+      backgroundColor: papeis.fundoPainel,
+      borderRadius: RAIO,
+      padding: espacamento.lg,
+      gap: espacamento.sm,
+    },
+    rotuloBloco: { ...tipografia.corpoForte },
+    info: tipografia.corpo,
+    legenda: tipografia.rotulo,
+    erro: { ...tipografia.rotulo, color: papeis.perigo },
+    previa: {
+      width: '100%',
+      height: 200,
+      borderRadius: RAIO,
+      backgroundColor: papeis.fundoTela,
+    },
+    rodape: { gap: espacamento.sm },
+  }),
+);
