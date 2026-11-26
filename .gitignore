@@ -42,3 +42,8 @@ yarn-error.*
 swiftly.pkg
 .swift-version
 package-lock.json
+
+# nix / direnv
+.direnv/
+result
+result-*
